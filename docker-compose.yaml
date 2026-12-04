@@ -1,0 +1,37 @@
+services:
+  floci:
+    image: floci/floci:latest-compat
+    container_name: floci
+    restart: unless-stopped
+    ports:
+      - "4566:4566"
+    environment:
+      FLOCI_STORAGE_MODE: persistent
+      FLOCI_STORAGE_PERSISTENT_PATH: /app/data
+      FLOCI_SERVICES_LAMBDA_DOCKER_NETWORK: event-net #add lambda containers to network
+    volumes:
+      - ./data:/app/data
+      #required for floci service that create/manage docker containers
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [event-net]
+
+  jenkins:
+    image: jenkins/jenkins:lts-jdk17
+    container_name: jenkins
+    restart: unless-stopped
+    ports:
+      - "8080:8080" #web ui
+      - "50000:50000" #inbound agent port
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${REPO_URL}:/mnt/project #mount local repo
+    networks: [event-net]
+    group_add:
+      - "0" #TODO:
+
+volumes:
+  jenkins_home:
+networks:
+  event-net:
+    name: event-net
