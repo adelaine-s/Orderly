@@ -28,5 +28,6 @@ provider "aws" {
     sts = "http://floci:4566"
     sqs = "http://floci:4566"
     sns = "http://floci:4566"
+    s3 = "http://floci:4566"
   }
 }

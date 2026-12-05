@@ -35,6 +35,7 @@ resource "aws_lambda_function" "order_processor_lambda_container" {
     environment {
         variables = {
             FLOCI_ENDPOINT = "http://floci:4566"
+            SNS_TOPIC_ARN = aws_sns_topic.new_order.arn
         }
     }
 
