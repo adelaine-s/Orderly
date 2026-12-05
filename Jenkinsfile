@@ -112,7 +112,8 @@ pipeline {
                     env.IMAGE_TAG = "build-${env.BUILD_NUMBER}"
                 }
                 dir("project"){
-                    sh 'docker build -t $ECR_URL:$IMAGE_TAG lambdas/app'
+                    sh 'docker build -t "$ECR_URL:core-$IMAGE_TAG" lambdas/core'
+                    sh 'docker build -t "$ECR_URL:order-processor-$IMAGE_TAG" lambdas/order_processor'
                 }
             }
         }
@@ -120,15 +121,17 @@ pipeline {
         stage("Scan image"){
             steps {
                 sh '''
-                    docker run --rm \
-                        -v /var/run/docker.sock:/var/run/docker.sock \
-                        -v trivy-cache:/root/.cache/ \
-                        aquasec/trivy image \
-                            --scanners vuln \
-                            --severity CRITICAL \
-                            --ignore-unfixed \
-                            --exit-code 1 \
-                            "$ECR_URL:$IMAGE_TAG"
+                    for IMG in core order-processor; do
+                        docker run --rm \
+                            -v /var/run/docker.sock:/var/run/docker.sock \
+                            -v trivy-cache:/root/.cache/ \
+                            aquasec/trivy image \
+                                --scanners vuln \
+                                --severity CRITICAL \
+                                --ignore-unfixed \
+                                --exit-code 1 \
+                                "$ECR_URL:$IMG-$IMAGE_TAG"
+                    done
                 '''
             }
         }
@@ -139,7 +142,8 @@ pipeline {
                     aws ecr get-login-password --endpoint-url "$FLOCI_ENDPOINT" --region us-east-1 \
                         | docker login --username AWS --password-stdin localhost:4566
 
-                    docker push "$ECR_URL:$IMAGE_TAG"
+                    docker push "$ECR_URL:core-$IMAGE_TAG"
+                    docker push "$ECR_URL:order-processor-$IMAGE_TAG"
                 '''
             }
         }

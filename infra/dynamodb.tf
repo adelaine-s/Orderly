@@ -22,7 +22,7 @@ resource "aws_dynamodb_table" "customers" {
     }
 }
 
-//expected input: {name, email, city}
+//expected input: {customer_id, items: [{product_id, quantity}], total_amount, status}
 resource "aws_dynamodb_table" "orders" {
     name = "orders"
     hash_key = "order_id"

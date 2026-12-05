@@ -13,7 +13,7 @@ resource "aws_apigatewayv2_integration" "api-gw-integration" {
   api_id                 = aws_apigatewayv2_api.http-api.id
   integration_type       = "AWS_PROXY"
   integration_method     = "POST"
-  integration_uri        = aws_lambda_function.lambda_container.invoke_arn
+  integration_uri        = aws_lambda_function.core_lambda_container.invoke_arn
   payload_format_version = "2.0"
 }
 
@@ -63,6 +63,14 @@ resource "aws_apigatewayv2_stage" "dev" {
   api_id      = aws_apigatewayv2_api.http-api.id
   name        = "dev"
   auto_deploy = true
+}
+
+resource "aws_lambda_permission" "apigw_invoke_core" {
+  statement_id  = "AllowAPIGatewayInvoke"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.core_lambda_container.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.http-api.execution_arn}/*/*"
 }
 
 output "apigateway_url" {

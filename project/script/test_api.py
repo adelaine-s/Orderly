@@ -1,4 +1,4 @@
-import os, pytest, requests
+import os, pytest, requests, time
 
 BASE_URL = os.environ["BASE_URL"]
 TIMEOUT = 10 
@@ -43,11 +43,27 @@ def test_create_and_retrieve_order():
         timeout=TIMEOUT,
     )
     assert r.status_code == 201
-    order_id = r.json()["order"]["order_id"]
+    order = r.json()["order"]
+    order_id = order["order_id"]
 
-    r = requests.get(f"{BASE_URL}/orders/{order_id}", timeout=TIMEOUT)
-    assert r.status_code == 200
-    assert r.json()["customer_id"] == "C1001"
+    assert order["status"] == "PENDING"
+
+    deadline = time.time() + 60 
+
+    while time.time() < deadline:
+        r = requests.get(f"{BASE_URL}/orders/{order_id}", timeout=TIMEOUT)
+        assert r.status_code == 200
+
+        order = r.json()
+        assert r.json()["customer_id"] == "C1001"
+
+        if order["status"] == "CONFIRMED": break
+
+        time.sleep(2)
+    else:
+        assert False, f"Order {order_id} was not confirmed within 60 seconds"
+
+    assert order["status"] == "CONFIRMED"
 
 def test_missing_order():
     r = requests.get(f"{BASE_URL}/orders/NOPE", timeout=TIMEOUT)

@@ -4,6 +4,9 @@ from decimal import Decimal
 ENDPOINT = os.environ["FLOCI_ENDPOINT"]
 db = boto3.resource("dynamodb", endpoint_url=ENDPOINT, region_name="us-east-1")
 
+sqs = boto3.client("sqs",endpoint_url=ENDPOINT, region_name="us-east-1")
+QUEUE_URL=os.environ["ORDER_QUEUE_URL"]
+
 PRODUCTS = db.Table("products")
 CUSTOMERS = db.Table("customers")
 ORDERS = db.Table("orders")
@@ -97,6 +100,11 @@ def lambda_handler(event, context):
                 "status": "PENDING",
             }
             ORDERS.put_item(Item=order)
+            sqs.send_message(
+                QueueUrl=QUEUE_URL, 
+                MessageBody=json.dumps({"order_id":order["order_id"], "customer_id":customer_id}),
+                MessageGroupId=customer_id,
+            )
             return reply(201, {"message": "Order created", "order": order})
 
         if method == "GET" and item_id:

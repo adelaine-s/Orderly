@@ -26,5 +26,7 @@ provider "aws" {
     ecr = "http://floci:4566"
     iam = "http://floci:4566"
     sts = "http://floci:4566"
+    sqs = "http://floci:4566"
+    sns = "http://floci:4566"
   }
 }
