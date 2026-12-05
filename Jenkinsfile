@@ -15,7 +15,7 @@ pipeline {
     stages {
         stage("Checkout") {
             steps { 
-                sh 'cp -r /mnt/project/. .'
+                sh 'cp -r /mnt/project/* .'
              }
         }
 

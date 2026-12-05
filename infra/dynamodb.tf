@@ -21,3 +21,15 @@ resource "aws_dynamodb_table" "customers" {
         type = "S"
     }
 }
+
+//expected input: {name, email, city}
+resource "aws_dynamodb_table" "orders" {
+    name = "orders"
+    hash_key = "order_id"
+    billing_mode = "PAY_PER_REQUEST"
+
+    attribute {
+        name = "order_id"
+        type = "S"
+    }
+}

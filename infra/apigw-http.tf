@@ -47,6 +47,18 @@ resource "aws_apigatewayv2_route" "get_customer" {
   target    = "integrations/${aws_apigatewayv2_integration.api-gw-integration.id}"
 }
 
+resource "aws_apigatewayv2_route" "create_order" {
+  api_id    = aws_apigatewayv2_api.http-api.id
+  route_key = "POST /orders"
+  target    = "integrations/${aws_apigatewayv2_integration.api-gw-integration.id}"
+}
+
+resource "aws_apigatewayv2_route" "get_orders" {
+  api_id    = aws_apigatewayv2_api.http-api.id
+  route_key = "GET /orders/{id}"
+  target    = "integrations/${aws_apigatewayv2_integration.api-gw-integration.id}"
+}
+
 resource "aws_apigatewayv2_stage" "dev" {
   api_id      = aws_apigatewayv2_api.http-api.id
   name        = "dev"

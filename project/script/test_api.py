@@ -35,3 +35,20 @@ def test_register_and_retrieve_customer():
     r = requests.get(f"{BASE_URL}/customers/{customer_id}", timeout=TIMEOUT)
     assert r.status_code == 200
     assert r.json()["email"] == "michael@example.com"
+
+def test_create_and_retrieve_order():
+    r = requests.post(
+        f"{BASE_URL}/orders",
+        json={"customer_id": "C1001", "items": [{"product_id": "P1002", "quantity": 2}]},
+        timeout=TIMEOUT,
+    )
+    assert r.status_code == 201
+    order_id = r.json()["order"]["order_id"]
+
+    r = requests.get(f"{BASE_URL}/orders/{order_id}", timeout=TIMEOUT)
+    assert r.status_code == 200
+    assert r.json()["customer_id"] == "C1001"
+
+def test_missing_order():
+    r = requests.get(f"{BASE_URL}/orders/NOPE", timeout=TIMEOUT)
+    assert r.status_code == 404
