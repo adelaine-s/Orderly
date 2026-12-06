@@ -154,6 +154,8 @@ pipeline {
                     sh 'terraform apply -auto-approve -input=false -var image_tag=$IMAGE_TAG'
                     script {
                         env.APIGATEWAY_URL = sh(script: 'terraform output -raw apigateway_url', returnStdout: true).trim()
+                        env.API_ID = env.APIGATEWAY_URL.replaceFirst('^https://', '').tokenize('.')[0]
+                        echo "API_ID=${env.API_ID}"
                     }
                 }
             }
@@ -172,12 +174,7 @@ pipeline {
             steps {
                 dir('project/script') {
                     sh '''
-                        API_ID="${APIGATEWAY_URL#https://}"
-                        API_ID="${API_ID%%.*}"
-
-                        BASE_URL="$FLOCI_ENDPOINT/restapis/$API_ID/dev/_user_request_"
-
-                        echo "API URL: $BASE_URL"
+                        BASE_URL="$FLOCI_ENDPOINT/restapis/$API_ID/dev/_user_request_" #API URL
 
                         for i in $(seq 1 12); do
                             CODE=$(curl -so /dev/null -w "%{http_code}" "$BASE_URL/products")
@@ -191,6 +188,21 @@ pipeline {
                         BASE_URL="$BASE_URL" uv run --frozen pytest -v test_api.py
                     '''
                 }
+            }
+        }
+
+        stage("Deploy frontend") {
+            steps {
+                sh '''
+                    API_URL="http://localhost:4566/restapis/$API_ID/dev/_user_request_"
+
+                    sed -i "s|const API_URL = \\"\\";|const API_URL = \\"$API_URL\\";|" frontend/*.html
+
+                    aws s3 sync frontend/ s3://order-system-website \
+                        --endpoint-url "$FLOCI_ENDPOINT" \
+                        --delete \
+                        --exclude "*" --include "*.html"
+                '''
             }
         }
     }

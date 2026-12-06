@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Orders</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="flex min-h-screen bg-[#F5F6FA] font-sans text-gray-900">
+    <nav class="w-58 shrink-0 border-r border-gray-200 bg-white px-4 py-6">
+      <strong class="block px-3 pb-5">Order Management</strong>
+      <a
+        href="orders.html"
+        class="block rounded-lg bg-indigo-50 px-3 py-2.5 text-sm font-semibold text-indigo-700"
+        >Orders</a
+      >
+      <a
+        href="products.html"
+        class="block rounded-lg px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+        >Products</a
+      >
+      <a
+        href="customers.html"
+        class="block rounded-lg px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+        >Customers</a
+      >
+    </nav>
+    <main class="flex flex-1 flex-col gap-5 px-8 py-6">
+      <h1 class="text-[26px] font-bold">Orders</h1>
+
+      <section class="rounded-xl border border-gray-200 bg-white p-6">
+        <h2 class="mb-4 text-lg font-bold">Find an order</h2>
+        <div class="flex items-end gap-3">
+          <div class="flex-1">
+            <label
+              for="order-id"
+              class="mb-1.5 block text-[13px] font-semibold text-gray-700"
+              >Order ID</label
+            >
+            <input
+              id="order-id"
+              class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:outline-2 focus:outline-indigo-400"
+              placeholder="Paste an order ID"
+            />
+          </div>
+          <button
+            class="h-10 cursor-pointer rounded-lg border border-indigo-600 bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700"
+            id="lookup-btn"
+          >
+            Look up
+          </button>
+        </div>
+        <pre
+          id="order-result"
+          class="mt-4 overflow-auto rounded-lg bg-gray-900 p-3.5 text-xs text-emerald-200"
+        >
+—</pre
+        >
+      </section>
+
+      <section class="rounded-xl border border-gray-200 bg-white p-6">
+        <h2 class="mb-4 text-lg font-bold">New order</h2>
+        <label
+          for="customer-id"
+          class="mb-1.5 block text-[13px] font-semibold text-gray-700"
+          >Customer ID</label
+        >
+        <input
+          id="customer-id"
+          class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:outline-2 focus:outline-indigo-400"
+          placeholder="Paste a customer ID"
+        />
+
+        <table class="mt-4 w-full border-collapse">
+          <thead>
+            <tr>
+              <th
+                class="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-xs font-semibold text-gray-500"
+              >
+                Product
+              </th>
+              <th
+                class="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-xs font-semibold text-gray-500"
+              >
+                Quantity
+              </th>
+              <th
+                class="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-right text-xs font-semibold text-gray-500"
+              >
+                Subtotal
+              </th>
+              <th
+                class="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-left text-xs font-semibold text-gray-500"
+              ></th>
+            </tr>
+          </thead>
+          <tbody id="item-rows"></tbody>
+        </table>
+        <button
+          class="h-10 cursor-pointer rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold hover:bg-gray-50 mt-3"
+          id="add-item-btn"
+        >
+          + Add item
+        </button>
+
+        <p class="mt-3 text-sm" id="order-message"></p>
+        <div class="mt-4 flex items-center justify-end gap-2">
+          <strong class="mr-auto text-xl" id="order-total">Total: $0.00</strong>
+          <button
+            class="h-10 cursor-pointer rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold hover:bg-gray-50"
+            id="clear-btn"
+          >
+            Clear
+          </button>
+          <button
+            class="h-10 cursor-pointer rounded-lg border border-indigo-600 bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700"
+            id="place-btn"
+          >
+            Place order
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const API_URL = "";
+
+      let products = [];
+
+      // GET /orders/{id}
+      document.getElementById("lookup-btn").onclick = async () => {
+        const id = document.getElementById("order-id").value.trim();
+        const res = await fetch(API_URL + "/orders/" + id);
+        document.getElementById("order-result").textContent = JSON.stringify(
+          await res.json(),
+          null,
+          2,
+        );
+      };
+
+      // GET /products fills each item's product dropdown
+      fetch(API_URL + "/products")
+        .then((res) => res.json())
+        .then((data) => {
+          products = data;
+          addItemRow();
+        })
+        .catch(() => {
+          document.getElementById("order-message").textContent =
+            "Could not load products. Check API_URL.";
+        });
+
+      // The product, quantity, subtotal and remove classes are hooks for this script, not styles
+      function addItemRow() {
+        const options = products
+          .map(
+            (p) =>
+              "<option value='" +
+              p.product_id +
+              "' data-price='" +
+              p.price +
+              "'>" +
+              p.name +
+              " ($" +
+              Number(p.price).toFixed(2) +
+              ")</option>",
+          )
+          .join("");
+        const row = document.createElement("tr");
+        row.innerHTML =
+          "<td class='py-1.5 pr-3'><select class='product h-10 w-full rounded-lg border border-gray-300 px-3 text-sm'><option value=''>Choose a product</option>" +
+          options +
+          "</select></td>" +
+          "<td class='py-1.5 pr-3'><input class='quantity h-10 w-full rounded-lg border border-gray-300 px-3 text-sm' type='number' min='1' value='1'></td>" +
+          "<td class='subtotal py-1.5 pr-3 text-right text-sm text-gray-500'>—</td>" +
+          "<td class='py-1.5 text-right'><button class='remove h-10 cursor-pointer rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold hover:bg-gray-50' aria-label='Remove item'>Remove</button></td>";
+        row.querySelector(".product").onchange = updateTotal;
+        row.querySelector(".quantity").oninput = updateTotal;
+        row.querySelector(".remove").onclick = () => {
+          row.remove();
+          updateTotal();
+        };
+        document.getElementById("item-rows").appendChild(row);
+      }
+
+      function updateTotal() {
+        let total = 0;
+        document.querySelectorAll("#item-rows tr").forEach((row) => {
+          const option = row.querySelector(".product").selectedOptions[0];
+          const quantity = Number(row.querySelector(".quantity").value);
+          const subtotal = option.value
+            ? Number(option.dataset.price) * quantity
+            : 0;
+          row.querySelector(".subtotal").textContent = option.value
+            ? "$" + subtotal.toFixed(2)
+            : "—";
+          total += subtotal;
+        });
+        document.getElementById("order-total").textContent =
+          "Total: $" + total.toFixed(2);
+      }
+
+      document.getElementById("add-item-btn").onclick = addItemRow;
+
+      // POST /orders
+      document.getElementById("place-btn").onclick = async () => {
+        const items = [];
+        document.querySelectorAll("#item-rows tr").forEach((row) => {
+          const product_id = row.querySelector(".product").value;
+          const quantity = parseInt(row.querySelector(".quantity").value, 10);
+          if (product_id) items.push({ product_id, quantity });
+        });
+
+        const res = await fetch(API_URL + "/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customer_id: document.getElementById("customer-id").value.trim(),
+            items,
+          }),
+        });
+        const data = await res.json();
+        document.getElementById("order-message").textContent = res.ok
+          ? "Order placed. Order ID: " + data.order.order_id
+          : "Error: " + (data.error || res.status);
+      };
+
+      document.getElementById("clear-btn").onclick = () => {
+        document.getElementById("customer-id").value = "";
+        document.getElementById("item-rows").innerHTML = "";
+        document.getElementById("order-message").textContent = "";
+        addItemRow();
+        updateTotal();
+      };
+    </script>
+  </body>
+</html>
