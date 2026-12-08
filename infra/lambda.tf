@@ -1,7 +1,7 @@
 //core lambda
 resource "aws_lambda_function" "core_lambda_container" {
     function_name = "core_lambda_container_function"
-    role = aws_iam_role.execute_lambda.arn 
+    role = aws_iam_role.core_lambda.arn
     package_type = "Image"
     image_uri = "${aws_ecr_repository.img_repo.repository_url}:core-${var.image_tag}"
 
@@ -24,7 +24,7 @@ resource "aws_lambda_function" "core_lambda_container" {
 //order-processor lambda
 resource "aws_lambda_function" "order_processor_lambda_container" {
     function_name = "order_processor_lambda_container_function"
-    role = aws_iam_role.execute_lambda.arn 
+    role = aws_iam_role.order_processor.arn
     package_type = "Image"
     image_uri = "${aws_ecr_repository.img_repo.repository_url}:order-processor-${var.image_tag}"
 

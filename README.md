@@ -6,19 +6,19 @@ Least Privilege IAM is implemented across the infrastructure to enforce security
 
 ## Architecture
 
-![docs/architecture.png]
+![Architecture diagram](docs/architecture.png)
 
 ## Endpoints
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/products` | List all products |
-| `GET` | `/products/{id}` | Get a single product by ID |
-| `POST` | `/products` | Create a product (`name`, `price`, `stock`, optional `category`, which defaults to `General`) |
-| `POST` | `/customers` | Register a customer (`name`, `email`, optional `city`) |
-| `GET` | `/customers/{id}` | Get a single customer by ID |
-| `POST` | `/orders` | Place an order (`customer_id`, `items: [{product_id, quantity}]`). It checks the customer and stock, saves the order as `PENDING` and sends it to the SQS order queue for processing |
-| `GET` | `/orders/{id}` | Get a single order by ID, including its status (`PENDING` or `CONFIRMED`) |
+| Method | Endpoint          | Description                                                                                                                                                                          |
+| ------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`  | `/products`       | List all products                                                                                                                                                                    |
+| `GET`  | `/products/{id}`  | Get a single product by ID                                                                                                                                                           |
+| `POST` | `/products`       | Create a product (`name`, `price`, `stock`, optional `category`, which defaults to `General`)                                                                                        |
+| `POST` | `/customers`      | Register a customer (`name`, `email`, optional `city`)                                                                                                                               |
+| `GET`  | `/customers/{id}` | Get a single customer by ID                                                                                                                                                          |
+| `POST` | `/orders`         | Place an order (`customer_id`, `items: [{product_id, quantity}]`). It checks the customer and stock, saves the order as `PENDING` and sends it to the SQS order queue for processing |
+| `GET`  | `/orders/{id}`    | Get a single order by ID, including its status (`PENDING` or `CONFIRMED`)                                                                                                            |
 
 ## Start up
 
@@ -31,9 +31,9 @@ docker compose up
 http://localhost:4566/order-system-website/orders.html
 ```
 
-![docs/frontend_display.png]
+![Frontend display](docs/frontend_display.png)
 
-Replace provider.tf with configuration below for aws cloud deployment:
+Replace `provider.tf` with configuration below for aws cloud deployment:
 
 ```tf
 #provider.tf
